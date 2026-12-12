@@ -127,7 +127,7 @@ const isTouch  = () => window.matchMedia('(pointer: coarse)').matches;
    ══════════════════════════════════════════════════════════════ */
 (function initCanvas() {
   const canvas = $('#bgCanvas');
-  if (!canvas) return;
+  if (!canvas || document.body.classList.contains('core-page') || document.body.classList.contains('editorial-page')) return;
   const ctx = canvas.getContext('2d');
   let W, H, pts = [];
 

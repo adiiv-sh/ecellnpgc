@@ -1,6 +1,6 @@
 # ==============================================================================
 # Robots.txt for UDYAM E-Cell, National Post Graduate College, Lucknow
-# Website: https://ecellnpgc.com/
+# Website: https://ecellnpgc.dpdns.org/
 # ==============================================================================
 
 User-agent: *
@@ -51,4 +51,4 @@ User-agent: cohere-ai
 Allow: /
 
 # Sitemap Location
-Sitemap: https://ecellnpgc.com/sitemap.xml
+Sitemap: https://ecellnpgc.dpdns.org/sitemap.xml
