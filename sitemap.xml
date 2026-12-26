@@ -30,6 +30,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://ecellnpgc.dpdns.org/campus-gallery.html</loc>
+    <lastmod>2026-12-26</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
     <loc>https://ecellnpgc.dpdns.org/contact.html</loc>
     <lastmod>2026-12-12</lastmod>
     <changefreq>monthly</changefreq>

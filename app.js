@@ -222,6 +222,84 @@ const isTouch  = () => window.matchMedia('(pointer: coarse)').matches;
 })();
 
 /* ══════════════════════════════════════════════════════════════
+  4. HERO PHOTO CAROUSEL
+  ══════════════════════════════════════════════════════════════ */
+(function initHeroCarousel() {
+  const track = $('#heroPhotoTrack');
+  const visual = track ? track.closest('.hero-visual') : null;
+  if (!track || !visual) return;
+
+  const slides = $$('.hero-photo-slide', track);
+  const dotsContainer = $('#heroPhotoDots');
+  if (!slides.length || !dotsContainer) return;
+
+  let index = 0;
+  let timer;
+  let pointerStart = null;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  slides.forEach((slide, slideIndex) => {
+   slide.setAttribute('role', 'group');
+   slide.setAttribute('aria-label', `${slideIndex + 1} of ${slides.length}`);
+  });
+
+  const dots = slides.map((_, slideIndex) => {
+   const dot = document.createElement('button');
+   dot.type = 'button';
+   dot.className = 'hero-photo-dot';
+   dot.setAttribute('aria-label', `Show campus photo ${slideIndex + 1}`);
+   dot.addEventListener('click', () => goTo(slideIndex, true));
+   dotsContainer.appendChild(dot);
+   return dot;
+  });
+
+  function goTo(nextIndex, restart = false) {
+   index = (nextIndex + slides.length) % slides.length;
+   track.style.transform = `translate3d(-${index * 100}%, 0, 0)`;
+   dots.forEach((dot, dotIndex) => {
+     dot.classList.toggle('active', dotIndex === index);
+     dot.setAttribute('aria-current', dotIndex === index ? 'true' : 'false');
+   });
+   slides.forEach((slide, slideIndex) => {
+     slide.setAttribute('aria-hidden', slideIndex === index ? 'false' : 'true');
+   });
+   if (restart) start();
+  }
+
+  function stop() {
+   window.clearInterval(timer);
+  }
+
+  function start() {
+   stop();
+   if (reducedMotion.matches || document.hidden) return;
+   timer = window.setInterval(() => goTo(index + 1), 4800);
+  }
+
+  visual.addEventListener('mouseenter', stop);
+  visual.addEventListener('mouseleave', start);
+  visual.addEventListener('focusin', stop);
+  visual.addEventListener('focusout', start);
+  visual.addEventListener('pointerdown', event => {
+   pointerStart = event.clientX;
+  });
+  visual.addEventListener('pointerup', event => {
+   if (pointerStart === null) return;
+   const distance = event.clientX - pointerStart;
+   pointerStart = null;
+   if (Math.abs(distance) > 45) goTo(index + (distance < 0 ? 1 : -1), true);
+  });
+  visual.addEventListener('pointercancel', () => {
+   pointerStart = null;
+  });
+  document.addEventListener('visibilitychange', start);
+  reducedMotion.addEventListener('change', start);
+
+  goTo(0);
+  start();
+})();
+
+/* ══════════════════════════════════════════════════════════════
   3. NAVIGATION
    ══════════════════════════════════════════════════════════════ */
 (function initNav() {
