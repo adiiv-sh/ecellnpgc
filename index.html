@@ -279,6 +279,7 @@
 
       <!-- Right visual -->
       <div class="hero-visual" aria-label="Campus highlights photo carousel">
+        <span class="hero-interactive-chip" aria-hidden="true">Build · Lead · Launch</span>
         <div class="hero-photo-frame">
           <div class="hero-photo-track" id="heroPhotoTrack" aria-live="polite">
             <div class="hero-photo-slide">
@@ -1167,6 +1168,57 @@
     <!-- Mobile sticky CTA bar -->
   </div><!-- /site-wrapper -->
 
+  <script>
+    (function () {
+      var hero = document.querySelector('.hero-section');
+      var visual = document.querySelector('.hero-visual');
+      if (!hero || !visual) return;
+
+      var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      var finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+      if (!reducedMotion.matches) hero.classList.add('is-interactive');
+
+      function resetHero() {
+        hero.style.setProperty('--hero-x', '50%');
+        hero.style.setProperty('--hero-y', '45%');
+        visual.style.setProperty('--visual-rx', '0deg');
+        visual.style.setProperty('--visual-ry', '0deg');
+      }
+
+      if (finePointer.matches && !reducedMotion.matches) {
+        hero.addEventListener('pointermove', function (event) {
+          var rect = hero.getBoundingClientRect();
+          var x = Math.max(0, Math.min(event.clientX - rect.left, rect.width));
+          var y = Math.max(0, Math.min(event.clientY - rect.top, rect.height));
+          var xPercent = (x / rect.width) * 100;
+          var yPercent = (y / rect.height) * 100;
+          var visualRect = visual.getBoundingClientRect();
+          var visualX = Math.max(0, Math.min(event.clientX - visualRect.left, visualRect.width));
+          var visualY = Math.max(0, Math.min(event.clientY - visualRect.top, visualRect.height));
+          var rotateX = ((visualY / visualRect.height) - .5) * -4;
+          var rotateY = ((visualX / visualRect.width) - .5) * 5;
+
+          hero.style.setProperty('--hero-x', xPercent.toFixed(1) + '%');
+          hero.style.setProperty('--hero-y', yPercent.toFixed(1) + '%');
+          visual.style.setProperty('--visual-rx', rotateX.toFixed(2) + 'deg');
+          visual.style.setProperty('--visual-ry', rotateY.toFixed(2) + 'deg');
+        });
+        hero.addEventListener('pointerleave', resetHero);
+
+        document.querySelectorAll('.hero-actions .btn-primary, .hero-actions .btn-outline').forEach(function (button) {
+          button.addEventListener('pointermove', function (event) {
+            var rect = button.getBoundingClientRect();
+            var x = event.clientX - rect.left - rect.width / 2;
+            var y = event.clientY - rect.top - rect.height / 2;
+            button.style.transform = 'translate(' + (x * .08).toFixed(1) + 'px,' + (y * .12).toFixed(1) + 'px)';
+          });
+          button.addEventListener('pointerleave', function () {
+            button.style.transform = '';
+          });
+        });
+      }
+    }());
+  </script>
   <script src="app.js"></script>
 </body>
 </html>
